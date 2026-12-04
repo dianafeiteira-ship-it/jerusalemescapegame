@@ -1,65 +1,222 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>O Sonho do Rei de Babilónia</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      #hud-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding-top: 20px;
+        box-sizing: border-box;
+        z-index: 9999;
+      }
+      #msg-box {
+        display: none;
+        max-width: 88%;
+        padding: 18px 22px;
+        border-radius: 12px;
+        color: #ffffff;
+        text-align: center;
+        font-size: 16px;
+        line-height: 1.5;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        pointer-events: auto;
+      }
+      #msg-box.erro {
+        background: rgba(185, 28, 28, 0.94);
+        border: 2px solid #fca5a5;
+      }
+      #msg-box.sucesso {
+        background: rgba(20, 83, 45, 0.96);
+        border: 2px solid #86efac;
+        text-align: left;
+      }
+      #msg-box h3 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        color: #fde047;
+      }
+      #msg-box p {
+        margin: 0 0 10px 0;
+      }
+      #msg-box p:last-child {
+        margin-bottom: 0;
+      }
+      #dica-topo {
+        background: rgba(0, 0, 0, 0.65);
+        color: #fde047;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(253, 224, 71, 0.4);
+      }
+    </style>
   </head>
-  <body style="margin: 0; overflow: hidden;">
-    
-    <a-scene 
-      mindar-image="imageTargetSrc: ./targets.mind;" 
-      color-space="sRGB" 
-      renderer="colorManagement: true" 
-      vr-mode-ui="enabled: false" 
+  <body>
+    <div id="hud-overlay">
+      <div id="dica-topo">Toca na parte da estátua correspondente à potência certa</div>
+      <div id="msg-box"></div>
+    </div>
+
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true"
+      vr-mode-ui="enabled: false"
       device-orientation-permission-ui="enabled: false"
-      cursor="rayOrigin: mouse" 
-      raycaster="objects: .clickable">
+      cursor="rayOrigin: mouse; fuse: false"
+      raycaster="objects: .clickable; far: 100">
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity mindar-image-target="targetIndex: 0">
-        
-        <!-- Estátua maior e de pé na vertical sobre a folha -->
-        <a-image 
-          id="estatua"
-          class="clickable"
-          src="./estatua.png" 
-          position="0 0 0.85" 
-          rotation="90 0 0"
-          height="1.7" 
-          width="0.65" 
-          material="shader: flat; transparent: true; alphaTest: 0.1; opacity: 1">
-        </a-image>
+        <!-- Contentor direito para cima (paralelo à folha) -->
+        <a-entity position="0 0.25 0.02" rotation="0 0 0">
+          
+          <!-- Estátua com ?v=3 para forçar atualização da imagem transparente -->
+          <a-image
+            src="./estatua.png?v=3"
+            position="0 0 0"
+            width="0.65"
+            height="1.75"
+            material="shader: flat; transparent: true; alphaTest: 0.05; opacity: 1">
+          </a-image>
 
-        <!-- Caixa com a pista secreta que aparece ao clicar na estátua -->
-        <a-plane 
-          id="caixa-pista" 
-          position="0 0.05 0.9" 
-          rotation="90 0 0"
-          width="1.35" 
-          height="0.5" 
-          color="#111111" 
-          opacity="0.95" 
-          visible="false">
-          <a-text 
-            value="PISTA REVELADA!
-CODIGO DO CADEADO: 607" 
-            align="center" 
-            color="#ffd700" 
-            width="1.25">
-          </a-text>
-        </a-plane>
+          <!-- 1. Cabeça: Ouro -->
+          <a-plane
+            id="zona-ouro"
+            class="clickable"
+            data-parte="erro"
+            data-nome="Cabeça de Ouro (Babilónia)"
+            position="0 0.68 0.04"
+            width="0.65"
+            height="0.34"
+            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
+          </a-plane>
 
+          <!-- 2. Peito e Braços: Prata -->
+          <a-plane
+            id="zona-prata"
+            class="clickable"
+            data-parte="erro"
+            data-nome="Peito e Braços de Prata (Medo-Pérsia)"
+            position="0 0.36 0.04"
+            width="0.65"
+            height="0.30"
+            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
+          </a-plane>
+
+          <!-- 3. Ventre e Coxas: Cobre -->
+          <a-plane
+            id="zona-cobre"
+            class="clickable"
+            data-parte="erro"
+            data-nome="Ventre e Coxas de Cobre (Grécia)"
+            position="0 0.02 0.04"
+            width="0.65"
+            height="0.36"
+            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
+          </a-plane>
+
+          <!-- 4. Pernas: Ferro (RESPOSTA CERTA) -->
+          <a-plane
+            id="zona-ferro"
+            class="clickable"
+            data-parte="certo"
+            data-nome="Pernas de Ferro (Roma)"
+            position="0 -0.38 0.04"
+            width="0.65"
+            height="0.42"
+            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
+          </a-plane>
+
+          <!-- 5. Pés: Ferro e Barro -->
+          <a-plane
+            id="zona-barro"
+            class="clickable"
+            data-parte="erro"
+            data-nome="Pés de Ferro e Barro"
+            position="0 -0.72 0.04"
+            width="0.65"
+            height="0.24"
+            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
+          </a-plane>
+
+        </a-entity>
       </a-entity>
     </a-scene>
 
     <script>
-      const estatua = document.querySelector('#estatua');
-      const caixaPista = document.querySelector('#caixa-pista');
+      const msgBox = document.getElementById('msg-box');
+      const zonas = document.querySelectorAll('.clickable');
+      let timeoutErro = null;
+      let resolvido = false;
 
-      estatua.addEventListener('click', () => {
-        caixaPista.setAttribute('visible', 'true');
+      zonas.forEach((zona) => {
+        zona.addEventListener('click', () => {
+          if (resolvido) return;
+
+          const tipo = zona.getAttribute('data-parte');
+          const nome = zona.getAttribute('data-nome');
+
+          if (tipo === 'certo') {
+            resolvido = true;
+            if (timeoutErro) clearTimeout(timeoutErro);
+
+            zonas.forEach((z) => {
+              if (z !== zona) {
+                z.setAttribute('material', 'color', '#ffffff');
+                z.setAttribute('material', 'opacity', '0.02');
+              }
+            });
+
+            zona.setAttribute('material', 'color', '#22c55e');
+            zona.setAttribute('material', 'opacity', '0.55');
+
+            msgBox.className = 'sucesso';
+            msgBox.innerHTML = `
+              <h3>Muito bem!</h3>
+              <p>Identificaram a potência mundial que dominava Jerusalém: <strong>ROMA</strong>.</p>
+              <p>Mas o sonho de Nabucodonosor ainda guarda outros segredos...</p>
+              <p>Para descobrirem o caminho, terão de desvendar quatro enigmas. Cada resposta revelará um número. Juntos, esses números permitirão abrir aquilo que permanece fechado.</p>
+            `;
+            msgBox.style.display = 'block';
+          } else {
+            zona.setAttribute('material', 'color', '#ef4444');
+            zona.setAttribute('material', 'opacity', '0.55');
+
+            msgBox.className = 'erro';
+            msgBox.innerHTML = `<strong>Incorreto!</strong><br>Tocaste em: ${nome}.<br>Tenta novamente!`;
+            msgBox.style.display = 'block';
+
+            if (timeoutErro) clearTimeout(timeoutErro);
+            timeoutErro = setTimeout(() => {
+              if (!resolvido) {
+                zona.setAttribute('material', 'color', '#ffffff');
+                zona.setAttribute('material', 'opacity', '0.02');
+                msgBox.style.display = 'none';
+              }
+            }, 2200);
+          }
+        });
       });
     </script>
   </body>
