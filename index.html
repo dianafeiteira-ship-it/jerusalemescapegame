@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <title>O Sonho do Rei de Babilónia</title>
+    <meta charset="utf-8" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
     <style>
@@ -12,211 +11,174 @@
         overflow: hidden;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       }
-      #hud-overlay {
+      #hud-container {
         position: fixed;
-        top: 0;
+        top: 15px;
         left: 0;
         width: 100%;
-        height: 100%;
-        pointer-events: none;
         display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
-        padding-top: 20px;
-        box-sizing: border-box;
+        justify-content: center;
         z-index: 9999;
+        pointer-events: none;
       }
-      #msg-box {
-        display: none;
-        max-width: 88%;
-        padding: 18px 22px;
+      #mensagem-box {
+        background: rgba(20, 20, 20, 0.88);
+        color: #ffd700;
+        padding: 14px 20px;
         border-radius: 12px;
-        color: #ffffff;
+        max-width: 88%;
+        font-size: 15px;
+        line-height: 1.45;
         text-align: center;
-        font-size: 16px;
-        line-height: 1.5;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
-        pointer-events: auto;
+        border: 1px solid rgba(255, 215, 0, 0.4);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        transition: all 0.3s ease;
+        pointer-events: none;
       }
-      #msg-box.erro {
-        background: rgba(185, 28, 28, 0.94);
-        border: 2px solid #fca5a5;
+      #mensagem-box.erro {
+        background: rgba(160, 15, 15, 0.92);
+        color: #ffffff;
+        border-color: #ff6b6b;
       }
-      #msg-box.sucesso {
-        background: rgba(20, 83, 45, 0.96);
-        border: 2px solid #86efac;
+      #mensagem-box.sucesso {
+        background: rgba(15, 110, 45, 0.95);
+        color: #ffffff;
+        border-color: #4ade80;
         text-align: left;
-      }
-      #msg-box h3 {
-        margin: 0 0 8px 0;
-        font-size: 18px;
-        color: #fde047;
-      }
-      #msg-box p {
-        margin: 0 0 10px 0;
-      }
-      #msg-box p:last-child {
-        margin-bottom: 0;
-      }
-      #dica-topo {
-        background: rgba(0, 0, 0, 0.65);
-        color: #fde047;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 14px;
-        margin-bottom: 12px;
-        border: 1px solid rgba(253, 224, 71, 0.4);
+        pointer-events: auto;
       }
     </style>
   </head>
   <body>
-    <div id="hud-overlay">
-      <div id="dica-topo">Toca na parte da estátua correspondente à potência certa</div>
-      <div id="msg-box"></div>
+    <div id="hud-container">
+      <div id="mensagem-box">Toca na parte da estátua correspondente à potência certa</div>
     </div>
 
-    <a-scene
-      mindar-image="imageTargetSrc: ./targets.mind;"
-      color-space="sRGB"
-      renderer="colorManagement: true"
-      vr-mode-ui="enabled: false"
-      device-orientation-permission-ui="enabled: false"
-      cursor="rayOrigin: mouse; fuse: false"
-      raycaster="objects: .clickable; far: 100">
+    <a-scene 
+      mindar-image="imageTargetSrc: ./targets.mind;" 
+      color-space="sRGB" 
+      renderer="colorManagement: true" 
+      vr-mode-ui="enabled: false" 
+      device-orientation-permission-ui="enabled: false">
 
-      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <a-camera 
+        position="0 0 0" 
+        look-controls="enabled: false"
+        cursor="rayOrigin: mouse; fuse: false"
+        raycaster="objects: .clickable; far: 100">
+      </a-camera>
 
       <a-entity mindar-image-target="targetIndex: 0">
-        <!-- Contentor direito para cima (paralelo à folha) -->
-        <a-entity position="0 0.25 0.02" rotation="0 0 0">
-          
-          <!-- Estátua com ?v=3 para forçar atualização da imagem transparente -->
-          <a-image
-            src="./estatua.png?v=3"
-            position="0 0 0"
-            width="0.65"
-            height="1.75"
-            material="shader: flat; transparent: true; alphaTest: 0.05; opacity: 1">
-          </a-image>
+        
+        <!-- Imagem da Estátua -->
+        <a-image 
+          id="estatua"
+          src="./estatua.png?v=4" 
+          position="0 0.35 0" 
+          height="1.7" 
+          width="0.62" 
+          material="shader: flat; transparent: true; opacity: 1">
+        </a-image>
 
-          <!-- 1. Cabeça: Ouro -->
-          <a-plane
-            id="zona-ouro"
-            class="clickable"
-            data-parte="erro"
-            data-nome="Cabeça de Ouro (Babilónia)"
-            position="0 0.68 0.04"
-            width="0.65"
-            height="0.34"
-            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
-          </a-plane>
+        <!-- 1. Cabeça (Ouro) -->
+        <a-box 
+          id="zona-ouro" 
+          class="clickable" 
+          position="0 0.98 0.04" 
+          width="0.55" 
+          height="0.34" 
+          depth="0.12"
+          material="color: #ff0000; opacity: 0; transparent: true">
+        </a-box>
 
-          <!-- 2. Peito e Braços: Prata -->
-          <a-plane
-            id="zona-prata"
-            class="clickable"
-            data-parte="erro"
-            data-nome="Peito e Braços de Prata (Medo-Pérsia)"
-            position="0 0.36 0.04"
-            width="0.65"
-            height="0.30"
-            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
-          </a-plane>
+        <!-- 2. Peito e Braços (Prata) -->
+        <a-box 
+          id="zona-prata" 
+          class="clickable" 
+          position="0 0.65 0.04" 
+          width="0.65" 
+          height="0.32" 
+          depth="0.12"
+          material="color: #ff0000; opacity: 0; transparent: true">
+        </a-box>
 
-          <!-- 3. Ventre e Coxas: Cobre -->
-          <a-plane
-            id="zona-cobre"
-            class="clickable"
-            data-parte="erro"
-            data-nome="Ventre e Coxas de Cobre (Grécia)"
-            position="0 0.02 0.04"
-            width="0.65"
-            height="0.36"
-            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
-          </a-plane>
+        <!-- 3. Ventre e Coxas (Cobre) -->
+        <a-box 
+          id="zona-cobre" 
+          class="clickable" 
+          position="0 0.31 0.04" 
+          width="0.60" 
+          height="0.36" 
+          depth="0.12"
+          material="color: #ff0000; opacity: 0; transparent: true">
+        </a-box>
 
-          <!-- 4. Pernas: Ferro (RESPOSTA CERTA) -->
-          <a-plane
-            id="zona-ferro"
-            class="clickable"
-            data-parte="certo"
-            data-nome="Pernas de Ferro (Roma)"
-            position="0 -0.38 0.04"
-            width="0.65"
-            height="0.42"
-            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
-          </a-plane>
+        <!-- 4. Pernas (Ferro - RESPOSTA CERTA) -->
+        <a-box 
+          id="zona-ferro" 
+          class="clickable" 
+          position="0 -0.06 0.04" 
+          width="0.55" 
+          height="0.38" 
+          depth="0.12"
+          material="color: #00ff00; opacity: 0; transparent: true">
+        </a-box>
 
-          <!-- 5. Pés: Ferro e Barro -->
-          <a-plane
-            id="zona-barro"
-            class="clickable"
-            data-parte="erro"
-            data-nome="Pés de Ferro e Barro"
-            position="0 -0.72 0.04"
-            width="0.65"
-            height="0.24"
-            material="shader: flat; color: #ffffff; transparent: true; opacity: 0.02">
-          </a-plane>
+        <!-- 5. Pés (Ferro e Barro) -->
+        <a-box 
+          id="zona-barro" 
+          class="clickable" 
+          position="0 -0.37 0.04" 
+          width="0.55" 
+          height="0.24" 
+          depth="0.12"
+          material="color: #ff0000; opacity: 0; transparent: true">
+        </a-box>
 
-        </a-entity>
       </a-entity>
     </a-scene>
 
     <script>
-      const msgBox = document.getElementById('msg-box');
-      const zonas = document.querySelectorAll('.clickable');
-      let timeoutErro = null;
+      const msgBox = document.querySelector('#mensagem-box');
       let resolvido = false;
+      let timeoutErro = null;
 
-      zonas.forEach((zona) => {
+      function configurarZonaErrada(idZona, nomeMetal) {
+        const zona = document.querySelector(idZona);
         zona.addEventListener('click', () => {
           if (resolvido) return;
+          clearTimeout(timeoutErro);
+          zona.setAttribute('material', 'color: #ff0000; opacity: 0.45; transparent: true');
+          msgBox.className = 'erro';
+          msgBox.innerText = `Incorreto (${nomeMetal}). Tenta outra parte da estátua!`;
 
-          const tipo = zona.getAttribute('data-parte');
-          const nome = zona.getAttribute('data-nome');
-
-          if (tipo === 'certo') {
-            resolvido = true;
-            if (timeoutErro) clearTimeout(timeoutErro);
-
-            zonas.forEach((z) => {
-              if (z !== zona) {
-                z.setAttribute('material', 'color', '#ffffff');
-                z.setAttribute('material', 'opacity', '0.02');
-              }
-            });
-
-            zona.setAttribute('material', 'color', '#22c55e');
-            zona.setAttribute('material', 'opacity', '0.55');
-
-            msgBox.className = 'sucesso';
-            msgBox.innerHTML = `
-              <h3>Muito bem!</h3>
-              <p>Identificaram a potência mundial que dominava Jerusalém: <strong>ROMA</strong>.</p>
-              <p>Mas o sonho de Nabucodonosor ainda guarda outros segredos...</p>
-              <p>Para descobrirem o caminho, terão de desvendar quatro enigmas. Cada resposta revelará um número. Juntos, esses números permitirão abrir aquilo que permanece fechado.</p>
-            `;
-            msgBox.style.display = 'block';
-          } else {
-            zona.setAttribute('material', 'color', '#ef4444');
-            zona.setAttribute('material', 'opacity', '0.55');
-
-            msgBox.className = 'erro';
-            msgBox.innerHTML = `<strong>Incorreto!</strong><br>Tocaste em: ${nome}.<br>Tenta novamente!`;
-            msgBox.style.display = 'block';
-
-            if (timeoutErro) clearTimeout(timeoutErro);
-            timeoutErro = setTimeout(() => {
-              if (!resolvido) {
-                zona.setAttribute('material', 'color', '#ffffff');
-                zona.setAttribute('material', 'opacity', '0.02');
-                msgBox.style.display = 'none';
-              }
-            }, 2200);
-          }
+          timeoutErro = setTimeout(() => {
+            zona.setAttribute('material', 'opacity: 0');
+            if (!resolvido) {
+              msgBox.className = '';
+              msgBox.innerText = 'Toca na parte da estátua correspondente à potência certa';
+            }
+          }, 1800);
         });
+      }
+
+      configurarZonaErrada('#zona-ouro', 'Ouro');
+      configurarZonaErrada('#zona-prata', 'Prata');
+      configurarZonaErrada('#zona-cobre', 'Cobre');
+      configurarZonaErrada('#zona-barro', 'Ferro e Barro');
+
+      const zonaFerro = document.querySelector('#zona-ferro');
+      zonaFerro.addEventListener('click', () => {
+        resolvido = true;
+        clearTimeout(timeoutErro);
+        zonaFerro.setAttribute('material', 'color: #00ff00; opacity: 0.45; transparent: true');
+        msgBox.className = 'sucesso';
+        msgBox.innerHTML = `
+          <strong>Muito bem!</strong><br>
+          Identificaram a potência mundial que dominava Jerusalém: <strong>ROMA</strong>.<br><br>
+          Mas o sonho de Nabucodonosor ainda guarda outros segredos...<br>
+          Para descobrirem o caminho, terão de desvendar quatro enigmas. Cada resposta revelará um número. Juntos, esses números permitirão abrir aquilo que permanece fechado.
+        `;
       });
     </script>
   </body>
