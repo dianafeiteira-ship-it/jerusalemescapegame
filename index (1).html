@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+      }
+      #painel-mensagem {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 88%;
+        max-width: 520px;
+        padding: 18px 22px;
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 16px;
+        line-height: 1.5;
+        text-align: center;
+        z-index: 9999;
+        display: none;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      }
+      .erro {
+        background-color: rgba(185, 28, 28, 0.94);
+        border: 2px solid #fca5a5;
+        font-weight: bold;
+      }
+      .sucesso {
+        background-color: rgba(20, 83, 45, 0.96);
+        border: 2px solid #86efac;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="painel-mensagem"></div>
+
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clickable"
+    >
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <a-entity mindar-image-target="targetIndex: 0">
+        <!-- Estátua com fundo transparente -->
+        <a-image
+          src="./estatua.png"
+          position="0 0.85 0"
+          rotation="90 0 0"
+          height="1.7"
+          width="0.73"
+          material="shader: flat; transparent: true; alphaTest: 0.1"
+        ></a-image>
+
+        <!-- 1. Cabeça (Ouro) -->
+        <a-plane
+          id="zona-ouro"
+          class="clickable"
+          position="0 1.52 0.03"
+          rotation="90 0 0"
+          width="0.65"
+          height="0.28"
+          material="color: #ff0000; transparent: true; opacity: 0.01"
+        ></a-plane>
+
+        <!-- 2. Peito e Braços (Prata) -->
+        <a-plane
+          id="zona-prata"
+          class="clickable"
+          position="0 1.24 0.03"
+          rotation="90 0 0"
+          width="0.65"
+          height="0.28"
+          material="color: #ff0000; transparent: true; opacity: 0.01"
+        ></a-plane>
+
+        <!-- 3. Ventre e Coxas (Cobre) -->
+        <a-plane
+          id="zona-cobre"
+          class="clickable"
+          position="0 0.90 0.03"
+          rotation="90 0 0"
+          width="0.65"
+          height="0.36"
+          material="color: #ff0000; transparent: true; opacity: 0.01"
+        ></a-plane>
+
+        <!-- 4. Pernas (Ferro - RESPOSTA CERTA) -->
+        <a-plane
+          id="zona-ferro"
+          class="clickable"
+          position="0 0.45 0.03"
+          rotation="90 0 0"
+          width="0.65"
+          height="0.48"
+          material="color: #00ff00; transparent: true; opacity: 0.01"
+        ></a-plane>
+
+        <!-- 5. Pés (Ferro e Barro) -->
+        <a-plane
+          id="zona-barro"
+          class="clickable"
+          position="0 0.12 0.03"
+          rotation="90 0 0"
+          width="0.65"
+          height="0.20"
+          material="color: #ff0000; transparent: true; opacity: 0.01"
+        ></a-plane>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      const painel = document.getElementById("painel-mensagem");
+      let temporizador;
+      let resolvido = false;
+
+      function mostrarErro(texto) {
+        if (resolvido) return;
+        clearTimeout(temporizador);
+        painel.className = "erro";
+        painel.innerHTML = texto;
+        painel.style.display = "block";
+        temporizador = setTimeout(() => {
+          if (!resolvido) painel.style.display = "none";
+        }, 2500);
+      }
+
+      function configurarErro(id, nomeMetal) {
+        const el = document.getElementById(id);
+        el.addEventListener("click", () => {
+          if (resolvido) return;
+          el.setAttribute("material", "color: #ff0000; opacity: 0.45");
+          mostrarErro("Incorreto: " + nomeMetal + ". Tenta outra parte da estátua!");
+          setTimeout(() => {
+            if (!resolvido) el.setAttribute("material", "opacity: 0.01");
+          }, 1200);
+        });
+      }
+
+      configurarErro("zona-ouro", "Cabeça de Ouro (Babilónia)");
+      configurarErro("zona-prata", "Peito e Braços de Prata (Medo-Pérsia)");
+      configurarErro("zona-cobre", "Ventre e Coxas de Cobre (Grécia)");
+      configurarErro("zona-barro", "Pés de Ferro e Barro (Potência Anglo-Americana)");
+
+      const zonaFerro = document.getElementById("zona-ferro");
+      zonaFerro.addEventListener("click", () => {
+        resolvido = true;
+        clearTimeout(temporizador);
+        zonaFerro.setAttribute("material", "color: #00ff00; opacity: 0.45");
+        painel.className = "sucesso";
+        painel.innerHTML = `
+          <strong>Muito bem!</strong><br><br>
+          Identificaram a potência mundial que dominava Jerusalém: <strong>ROMA</strong>.<br><br>
+          Mas o sonho de Nabucodonosor ainda guarda outros segredos...<br>
+          Para descobrirem o caminho, terão de desvendar quatro enigmas. Cada resposta revelará um número. Juntos, esses números permitirão abrir aquilo que permanece fechado.
+        `;
+        painel.style.display = "block";
+      });
+    </script>
+  </body>
+</html>
